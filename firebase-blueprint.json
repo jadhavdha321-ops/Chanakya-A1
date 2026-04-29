@@ -1,0 +1,83 @@
+{
+  "entities": {
+    "Lead": {
+      "title": "Enquiry Lead",
+      "description": "Student enquiry from a parent",
+      "type": "object",
+      "properties": {
+        "parentName": { "type": "string" },
+        "address": { "type": "string" },
+        "mobile": { "type": "string" },
+        "studentName": { "type": "string" },
+        "age": { "type": "number" },
+        "sex": { "type": "string", "enum": ["Male", "Female", "Other"] },
+        "studentClass": { "type": "string" },
+        "board": { "type": "string" },
+        "subject": { "type": "string" },
+        "lastYearMarks": { "type": "number" },
+        "totalMarks": { "type": "number" },
+        "percentage": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "unlocked"] },
+        "quotedRate": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["parentName", "address", "mobile", "studentName", "studentClass", "board", "subject", "percentage"]
+    },
+    "Tutor": {
+      "title": "Tutor Profile",
+      "description": "Registered tutor profile",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "address": { "type": "string" },
+        "mobile": { "type": "string" },
+        "dob": { "type": "string", "format": "date" },
+        "age": { "type": "number" },
+        "sex": { "type": "string" },
+        "qualification": { "type": "string" },
+        "readiness": {
+          "type": "object",
+          "properties": {
+            "math5_8": { "type": "boolean" },
+            "science5_8": { "type": "boolean" },
+            "math9_10": { "type": "boolean" },
+            "physics9_10": { "type": "boolean" },
+            "chemistry9_10": { "type": "boolean" },
+            "biology9_10": { "type": "boolean" },
+            "allSubjects5_10": { "type": "boolean" }
+          }
+        },
+        "status": { "type": "string", "enum": ["inactive", "active"] },
+        "securityDepositPaid": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "address", "mobile", "qualification"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Administrator of the system",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "leads": {
+      "schema": "Lead",
+      "description": "Collection of parent enquiries"
+    },
+    "tutors": {
+      "schema": "Tutor",
+      "description": "Collection of tutor profiles"
+    },
+    "admins": {
+      "schema": "Admin",
+      "description": "Collection of admins"
+    }
+  }
+}

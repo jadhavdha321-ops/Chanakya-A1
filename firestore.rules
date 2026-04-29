@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    
+    function isActiveTutor() {
+      return isSignedIn() && 
+             get(/databases/$(database)/documents/tutors/$(request.auth.uid)).data.status == 'active';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /admins/{adminId} {
+      allow read: if isSignedIn() && request.auth.uid == adminId;
+    }
+
+    match /leads/{leadId} {
+      // Parents can create enquiries
+      allow create: if true; 
+      
+      // Admin can read all
+      // Tutors can read summaries
+      allow read: if isAdmin() || (isActiveTutor());
+      
+      // Only Admin can update (e.g. unlock)
+      allow update: if isAdmin();
+      
+      match /private/details {
+        // Only Admin or unlocked?
+        // If the parent lead is unlocked, tutors can see details?
+        allow read: if isAdmin() || (isActiveTutor() && get(/databases/$(database)/documents/leads/$(leadId)).data.status == 'unlocked');
+        allow create: if true; // Along with lead creation
+      }
+    }
+
+    match /tutors/{tutorId} {
+      allow create: if isSignedIn() && request.auth.uid == tutorId;
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == tutorId);
+      
+      // Tutors can update their own profile (limited)
+      // Admin can update everything (activation)
+      allow update: if isAdmin() || (isSignedIn() && request.auth.uid == tutorId && 
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'securityDepositPaid']));
+    }
+  }
+}
